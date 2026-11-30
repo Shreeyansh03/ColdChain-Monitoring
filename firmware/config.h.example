@@ -1,0 +1,81 @@
+// =============================================================================
+// config.h.example — Cold Chain Monitoring System
+// Copy this file to config.h and fill in your values.
+// IMPORTANT: config.h is listed in .gitignore and must NEVER be committed.
+// =============================================================================
+#pragma once
+
+// ── Wi-Fi ────────────────────────────────────────────────────────────────────
+#define WIFI_SSID       "YOUR_WIFI_SSID_HERE"
+#define WIFI_PASSWORD   "YOUR_WIFI_PASSWORD_HERE"
+
+// ── Firebase (added in Stage 2) ───────────────────────────────────────────────
+// Obtain these from: Firebase Console → Project Settings → Your Apps (Web)
+// The API key identifies the project; it alone does not grant database access.
+// No service-account private key is used or stored in firmware.
+#define FIREBASE_API_KEY       "YOUR_FIREBASE_WEB_API_KEY_HERE"
+#define FIREBASE_DATABASE_URL  "https://cold-chain-monitor-96bc9-default-rtdb.asia-southeast1.firebasedatabase.app/"
+
+// ── Firebase device account ───────────────────────────────────────────────────
+// Create a dedicated Email/Password account in Firebase Console →
+// Authentication → Users → Add user.  Use a generated password; do not reuse
+// a personal account.  Record the resulting UID and use it in database.rules.json.
+#define DEVICE_EMAIL    "device-unit01@your-domain.example"
+#define DEVICE_PASSWORD "GENERATED_STRONG_PASSWORD_HERE"
+
+// ── Device identity ───────────────────────────────────────────────────────────
+// Unique string that identifies this physical unit in the Firebase database.
+// Must match the key used under /devices/ in the data schema.
+#define DEVICE_ID       "esp32-unit-01"
+
+// ── Hardware pins ─────────────────────────────────────────────────────────────
+// These match the existing physical prototype wiring.  Do not change without
+// updating the hardware accordingly.
+#define DHT_PIN         4
+#define DHT_TYPE        DHT11
+#define BUZZER_PIN      13
+#define LED_GREEN_PIN   12
+#define LED_RED_PIN     14
+
+// LCD I²C settings
+// IMPORTANT: GPIO 21 (SDA) and GPIO 22 (SCL) are the ESP32 default I²C pins
+// and are used here as the assumed wiring.  Confirm against the actual PCB
+// connections before flashing.  Address 0x27 is the prototype assumption;
+// run the I²C scanner sketch in docs/hardware_verification.md if the LCD does
+// not respond (alternative address: 0x3F).
+#define LCD_SDA_PIN     21
+#define LCD_SCL_PIN     22
+#define LCD_I2C_ADDR    0x27
+#define LCD_COLS        16
+#define LCD_ROWS        2
+
+// ── Alert thresholds ──────────────────────────────────────────────────────────
+// TEMP_THRESHOLD is the user-facing setting displayed on the dashboard (30.0°C).
+// Hysteresis bands mean the alert ACTIVATES above 30.5°C and DEACTIVATES
+// below 29.5°C, creating a 1°C dead band that absorbs DHT11 noise.
+#define TEMP_THRESHOLD      30.0f   // °C  — user-facing threshold
+#define HYSTERESIS_HIGH      0.5f   // °C  — alert ON  above (threshold + this)
+#define HYSTERESIS_LOW       0.5f   // °C  — alert OFF below (threshold - this)
+
+// ── Sensor failure detection ──────────────────────────────────────────────────
+// SENSOR_ERROR state is entered after this many consecutive failed reads.
+// Recovery requires this many consecutive valid reads.
+#define SENSOR_ERROR_FAIL_COUNT    3
+#define SENSOR_RECOVERY_COUNT      1
+
+// ── Timing (milliseconds) ─────────────────────────────────────────────────────
+// SENSOR_READ_INTERVAL_MS must not be set below 2000 (DHT11 datasheet minimum
+// recommended sample period).  Remote config from Firebase is validated against
+// this floor and clamped if lower.
+#define SENSOR_READ_INTERVAL_MS    2000UL
+#define UPLOAD_INTERVAL_MS        10000UL   // Stage 2: cloud upload
+#define WIFI_RETRY_INTERVAL_MS    30000UL   // Stage 2: Wi-Fi reconnect
+#define HEARTBEAT_INTERVAL_MS     60000UL   // Stage 2: device heartbeat
+#define NTP_RESYNC_INTERVAL_MS  3600000UL   // Stage 2: NTP re-sync
+
+// ── Ring buffer ───────────────────────────────────────────────────────────────
+// With a 2-second sample interval and capacity 10, the buffer holds
+// approximately 20 seconds of readings.  Upload interval is 10 s, so the
+// buffer provides one upload cycle of resilience during transient disconnections.
+// Oldest entries are dropped silently when the buffer is full.
+#define RING_BUFFER_CAPACITY      10u

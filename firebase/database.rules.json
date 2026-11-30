@@ -1,0 +1,38 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "readings": {
+      ".read": "auth != null",
+      "latest": {
+        ".write": "auth != null && auth.uid === 'DEVICE_UID_HERE'",
+        ".validate": "newData.hasChildren(['temperature','humidity','alert','fault','valid','timestamp','ts_type','device_id','firmware_ver']) && newData.child('device_id').val() === 'esp32-unit-01'"
+      },
+      "history": {
+        "$entry": {
+          ".write": "auth != null && auth.uid === 'DEVICE_UID_HERE'",
+          ".validate": "newData.hasChildren(['temperature','humidity','alert','fault','valid','timestamp','ts_type','device_id']) && newData.child('device_id').val() === 'esp32-unit-01'"
+        }
+      }
+    },
+    "config": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid === 'ADMIN_UID_HERE'",
+      ".validate": "newData.hasChildren(['temp_threshold','hysteresis_high','hysteresis_low','read_interval_ms','upload_interval_ms','buzzer_enabled']) && newData.child('temp_threshold').isNumber() && newData.child('temp_threshold').val() >= 0 && newData.child('temp_threshold').val() <= 50 && newData.child('read_interval_ms').isNumber() && newData.child('read_interval_ms').val() >= 2000"
+    },
+    "alerts": {
+      ".read": "auth != null",
+      "$entry": {
+        ".write": "auth != null && auth.uid === 'DEVICE_UID_HERE'",
+        ".validate": "newData.hasChildren(['type','threshold','timestamp','ts_type','device_id']) && newData.child('device_id').val() === 'esp32-unit-01'"
+      }
+    },
+    "devices": {
+      ".read": "auth != null",
+      "esp32-unit-01": {
+        ".write": "auth != null && auth.uid === 'DEVICE_UID_HERE'",
+        ".validate": "newData.hasChildren(['last_seen','ts_type','firmware_ver','status'])"
+      }
+    }
+  }
+}

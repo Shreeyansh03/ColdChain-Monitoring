@@ -1,0 +1,27 @@
+# ── Firmware credentials ─────────────────────────────────────
+# NEVER commit config.h – it contains Wi-Fi and Firebase credentials
+firmware/src/config.h
+
+# ── PlatformIO build artefacts ───────────────────────────────
+firmware/.pio/
+firmware/.pioenvs/
+
+# ── Dashboard environment variables ──────────────────────────
+# NEVER commit .env – it contains Firebase project config
+dashboard/.env
+dashboard/.env.local
+firebase/.firebase/
+
+# ── Node / npm ───────────────────────────────────────────────
+dashboard/node_modules/
+dashboard/dist/
+
+# ── Admin / seed scripts credentials ─────────────────────────
+scripts/serviceAccountKey.json
+
+# ── OS / editor artefacts ────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/settings.json

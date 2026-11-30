@@ -1,0 +1,43 @@
+name: Firmware CI
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware_build.yml'
+  pull_request:
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware_build.yml'
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: ${{ runner.os }}-pio-${{ hashFiles('firmware/platformio.ini') }}
+
+      - name: Install PlatformIO CLI
+        run: pip install platformio
+
+      - name: Generate config.h from template
+        run: cp firmware/config.h.example firmware/src/config.h
+
+      - name: Run native unit tests
+        run: pio test -d firmware -e native
+
+      - name: Build ESP32 firmware
+        run: pio run -d firmware -e esp32dev
